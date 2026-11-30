@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StorageDestinations;
 use Database\Factories\SpecimentypeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -41,6 +42,7 @@ class Specimentype extends Model
         return [
             'transferDestinations' => 'json',
             'defaultVolume' => 'float',
+            'storageDestination' => StorageDestinations::class,
         ];
     }
 }
