@@ -440,7 +440,7 @@ class LogDerivativeSpecimens extends Page implements HasForms
                             'site_id' => $this->userSiteId,
                             'origin_site_id' => $this->userSiteId,
                             'project_id' => session('currentProject')->id,
-                            'status' => ($specimenData['storageDestination'] ?? null) === StorageDestinations::Biorepository ? SpecimenStatus::InStorage : SpecimenStatus::Logged,
+                            'status' => ($specimenType->storageDestination ?? null) === StorageDestinations::Biorepository ? SpecimenStatus::InStorage : SpecimenStatus::Logged,
                             'loggedBy_id' => $this->user->id,
                             'loggedAt' => now(),
                             'parentSpecimen_id' => $this->parent_specimen->id,
