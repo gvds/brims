@@ -20,18 +20,21 @@ class StudiesTable
                     ->searchable(),
                 TextColumn::make('title')
                     ->searchable(),
+                TextColumn::make('team.name')
+                    ->label('Team')
+                    ->searchable(),
                 TextColumn::make('specimens_count')
                     ->label('Specimens')
                     ->counts('specimens')
                     ->numeric()
                     ->badge()
-                    ->color(fn ($state): string => $state > 0 ? 'primary' : 'gray'),
+                    ->color(fn($state): string => $state > 0 ? 'primary' : 'gray'),
                 TextColumn::make('assays_count')
                     ->label('Assays')
                     ->counts('assays')
                     ->numeric()
                     ->badge()
-                    ->color(fn ($state): string => $state > 0 ? 'primary' : 'gray'),
+                    ->color(fn($state): string => $state > 0 ? 'primary' : 'gray'),
                 TextColumn::make('public_release_date')
                     ->date('Y-m-d')
                     ->sortable(),

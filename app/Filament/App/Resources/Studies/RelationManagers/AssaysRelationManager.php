@@ -9,6 +9,8 @@ use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -29,6 +31,12 @@ class AssaysRelationManager extends RelationManager
     public function isReadOnly(): bool
     {
         return false;
+    }
+
+    #[\Override]
+    protected function getCreateAuthorizationResponse(): Response
+    {
+        return Gate::inspect('create', [Assay::class, $this->getOwnerRecord()]);
     }
 
     #[\Override]

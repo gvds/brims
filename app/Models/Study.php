@@ -55,8 +55,7 @@ class Study extends Model
             ->withoutGlobalScopes()
             ->where(function (Builder $query) use ($teamId, $projectIds): void {
                 $query->where(function (Builder $query) use ($teamId): void {
-                    $query->where('users.team_id', $teamId)
-                        ->where('users.team_role', TeamRoles::Admin->value);
+                    $query->where('users.team_id', $teamId);
                 })->orWhereIn('users.id', DB::table('project_member')
                     ->whereIn('project_id', $projectIds)
                     ->select('user_id'));

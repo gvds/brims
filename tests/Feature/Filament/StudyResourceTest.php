@@ -5,6 +5,7 @@ use App\Enums\TeamRoles;
 use App\Filament\App\Resources\Studies\Pages\CreateStudy;
 use App\Filament\App\Resources\Studies\Pages\EditStudy;
 use App\Filament\App\Resources\Studies\Pages\ViewStudy;
+use App\Filament\App\Resources\Studies\RelationManagers\AssaysRelationManager;
 use App\Filament\App\Resources\Studies\RelationManagers\MembersRelationManager;
 use App\Models\Arm;
 use App\Models\Event;
@@ -18,6 +19,7 @@ use App\Models\SubjectEvent;
 use App\Models\Team;
 use App\Models\User;
 use Filament\Actions\AttachAction;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DetachAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\Testing\TestAction;
@@ -327,6 +329,28 @@ it('hides the member actions from users who are not a lead of the study', functi
         ->assertActionHidden(TestAction::make(AttachAction::class)->table())
         ->assertActionHidden(TestAction::make(EditAction::class)->table($nonLead))
         ->assertActionHidden(TestAction::make(DetachAction::class)->table($nonLead));
+});
+
+it('shows assay creation to a lead of the current study', function (): void {
+    $study = Study::factory()->create(['team_id' => $this->team->id, 'locked' => false]);
+    $lead = User::factory()->create(['team_id' => $this->team->id, 'team_role' => TeamRoles::Member->value]);
+    $study->members()->attach($lead, ['role' => StudyRoles::Lead->value]);
+    actingAs($lead);
+
+    livewire(AssaysRelationManager::class, ['ownerRecord' => $study, 'pageClass' => ViewStudy::class])
+        ->assertActionVisible(TestAction::make(CreateAction::class)->table());
+});
+
+it('hides assay creation from a study lead when the lead role belongs to another study', function (): void {
+    $currentStudy = Study::factory()->create(['team_id' => $this->team->id, 'locked' => false]);
+    $otherStudy = Study::factory()->create(['team_id' => $this->team->id]);
+    $user = User::factory()->create(['team_id' => $this->team->id, 'team_role' => TeamRoles::Member->value]);
+    $currentStudy->members()->attach($user, ['role' => StudyRoles::Member->value]);
+    $otherStudy->members()->attach($user, ['role' => StudyRoles::Lead->value]);
+    actingAs($user);
+
+    livewire(AssaysRelationManager::class, ['ownerRecord' => $currentStudy, 'pageClass' => ViewStudy::class])
+        ->assertActionHidden(TestAction::make(CreateAction::class)->table());
 });
 
 it('lets a team admin create a study and become its lead', function (): void {
