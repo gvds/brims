@@ -73,7 +73,7 @@ class LogDerivativeSpecimens extends Page implements HasForms
 
     public Collection $potentialParentSpecimens;
 
-    public string|bool|int $mark_parent_used = 0;
+    public string|bool|int $mark_parent_used = 1;
 
     protected $listeners = ['updateform' => '$refresh'];
 
