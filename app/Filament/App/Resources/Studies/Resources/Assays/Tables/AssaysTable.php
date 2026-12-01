@@ -26,8 +26,6 @@ class AssaysTable
             ->columns([
                 TextColumn::make('name')
                     ->searchable(),
-                TextColumn::make('study.title')
-                    ->sortable(),
                 TextColumn::make('assaydefinition.name')
                     ->sortable(),
                 TextColumn::make('technologyPlatform')
