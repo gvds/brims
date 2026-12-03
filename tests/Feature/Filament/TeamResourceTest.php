@@ -15,7 +15,6 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
@@ -383,9 +382,6 @@ describe('TeamResource Leader Management', function (): void {
         $sysAdmin = User::factory()->create(['system_role' => SystemRoles::SysAdmin]);
         $superAdmin = User::factory()->create(['system_role' => SystemRoles::SuperAdmin]);
         $otherTeamMember = User::factory()->create();
-        $redcapConnection = Mockery::mock();
-        $redcapConnection->shouldReceive('select')->once()->andReturn([]);
-        DB::shouldReceive('connection')->with('redcap')->andReturn($redcapConnection);
 
         $component = livewire(ProjectsRelationManager::class, [
             'ownerRecord' => $this->team,

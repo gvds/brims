@@ -6,6 +6,7 @@ use App\actions\LogSpecimenStatus;
 use App\Enums\SpecimenStatus;
 use App\Filament\Exports\SpecimenExporter;
 use App\Models\Scopes\SubjectEventScope;
+use App\Models\Scopes\SubjectScope;
 use App\Models\Specimen;
 use App\Models\SubjectEvent;
 use Filament\Actions\BulkAction;
@@ -30,21 +31,26 @@ class SpecimensTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn(Builder $query): Builder => $query->with([
-                'subjectEvent' => fn($query) => $query->withoutGlobalScope(SubjectEventScope::class),
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with([
+                'subjectEvent' => fn ($query) => $query->withoutGlobalScope(SubjectEventScope::class),
+                'subjectEvent.subject' => fn ($query) => $query->withoutGlobalScope(SubjectScope::class),
                 'subjectEvent.arm',
                 'subjectEvent.event',
             ]))
             ->columns([
                 TextColumn::make('barcode')
                     ->searchable(isIndividual: true, isGlobal: false),
-                TextColumn::make('subject.subjectID')
+                TextColumn::make('subjectEvent.subject.subjectID')
                     ->label('Subject ID')
-                    ->searchable(isIndividual: true, isGlobal: false),
+                    ->searchable(
+                        query: fn (Builder $query, string $search): Builder => self::searchSubjectEvent($query, 'subject', 'subjects.subjectID', $search),
+                        isIndividual: true,
+                        isGlobal: false
+                    ),
                 TextColumn::make('subjectEvent.arm.name')
                     ->label('Arm')
                     ->searchable(
-                        query: fn(Builder $query, string $search): Builder => self::searchSubjectEvent($query, 'event.arm', 'arms.name', $search),
+                        query: fn (Builder $query, string $search): Builder => self::searchSubjectEvent($query, 'event.arm', 'arms.name', $search),
                         isIndividual: true,
                         isGlobal: false
                     ),
@@ -64,8 +70,8 @@ class SpecimensTable
                     ->searchable(
                         query: function (Builder $query, string $search): Builder {
                             $matchingStatuses = collect(SpecimenStatus::cases())
-                                ->filter(fn($status): bool => str_contains(strtolower((string) $status->getLabel()), strtolower($search)))
-                                ->map(fn($status) => $status->value);
+                                ->filter(fn ($status): bool => str_contains(strtolower((string) $status->getLabel()), strtolower($search)))
+                                ->map(fn ($status) => $status->value);
 
                             return $query->whereIn('status', $matchingStatuses);
                         },
@@ -113,7 +119,7 @@ class SpecimensTable
                                 $specimen_count = (new LogSpecimenStatus)(SpecimenStatus::Used, $records->pluck('barcode')->implode(','));
                                 Notification::make()
                                     ->title('Specimens Logged as Used')
-                                    ->body($specimen_count . ' specimens have been logged as used.')
+                                    ->body($specimen_count.' specimens have been logged as used.')
                                     ->success()
                                     ->send();
                             } catch (\Throwable $th) {
@@ -133,7 +139,7 @@ class SpecimensTable
                                 $specimen_count = (new LogSpecimenStatus)(SpecimenStatus::LoggedOut, $records->pluck('barcode')->implode(','));
                                 Notification::make()
                                     ->title('Specimens Logged as Logged Out')
-                                    ->body($specimen_count . ' specimens have been logged as logged out.')
+                                    ->body($specimen_count.' specimens have been logged as logged out.')
                                     ->success()
                                     ->send();
                             } catch (\Throwable $th) {
@@ -161,7 +167,7 @@ class SpecimensTable
                                 $specimen_count = (new LogSpecimenStatus)(SpecimenStatus::InStorage, $records->pluck('barcode')->implode(','), $thawed);
                                 Notification::make()
                                     ->title('Specimens Logged as Returned to Storage')
-                                    ->body($specimen_count . ' specimens have been logged as returned to storage.')
+                                    ->body($specimen_count.' specimens have been logged as returned to storage.')
                                     ->success()
                                     ->send();
                             } catch (\Throwable $th) {
@@ -183,7 +189,7 @@ class SpecimensTable
                                 ->distinct()
                                 ->pluck('parentSpecimen_id');
                             $blockedBarcodes = $records
-                                ->filter(fn(Specimen $record): bool => $specimenIdsWithDerivatives->contains($record->getKey()))
+                                ->filter(fn (Specimen $record): bool => $specimenIdsWithDerivatives->contains($record->getKey()))
                                 ->pluck('barcode')
                                 ->implode(', ');
 
@@ -196,11 +202,12 @@ class SpecimensTable
                                     ->send();
 
                                 $action->halt();
+
                                 return;
                             }
 
                             $specimensInStorage = $records
-                                ->filter(fn(Specimen $record): bool => $record->status === SpecimenStatus::InStorage);
+                                ->filter(fn (Specimen $record): bool => $record->status === SpecimenStatus::InStorage);
 
                             DB::beginTransaction();
                             try {
@@ -210,7 +217,7 @@ class SpecimensTable
                                     }
 
                                     $location = $specimen->getStorageLocation();
-                                    if (!$location) {
+                                    if (! $location) {
                                         throw new \Exception("Specimen {$specimen->barcode} is marked as In Storage but has no associated storage location.");
                                     }
                                     $location->free();
@@ -226,6 +233,7 @@ class SpecimensTable
                                     ->send();
 
                                 $action->halt();
+
                                 return;
                             }
                         }),
@@ -235,8 +243,8 @@ class SpecimensTable
                         ->exporter(SpecimenExporter::class)
                         ->accessSelectedRecords()
                         ->columnMappingColumns(3)
-                        ->modifyQueryUsing(fn($query, $records) => $query->whereKey($records)),
-                ])->visible(fn(): bool => session('currentProject')->members()
+                        ->modifyQueryUsing(fn ($query, $records) => $query->whereKey($records)),
+                ])->visible(fn (): bool => session('currentProject')->members()
                     ->where('user_id', Auth::id())
                     ->count() > 0),
 
@@ -245,14 +253,16 @@ class SpecimensTable
 
     /**
      * Restrict specimens to those whose subject event matches the search term,
-     * bypassing the site restriction of SubjectEventScope (SpecimenScope already limits the rows).
+     * bypassing the site restriction of SubjectEventScope and SubjectScope (SpecimenScope already limits the rows).
      */
     private static function searchSubjectEvent(Builder $query, string $relation, string $column, string $search): Builder
     {
         return $query->whereIn(
             'specimens.subject_event_id',
             SubjectEvent::withoutGlobalScope(SubjectEventScope::class)
-                ->whereHas($relation, fn(Builder $relationQuery): Builder => $relationQuery->where($column, 'like', "%{$search}%"))
+                ->whereHas($relation, fn (Builder $relationQuery): Builder => $relationQuery
+                    ->withoutGlobalScope(SubjectScope::class)
+                    ->where($column, 'like', "%{$search}%"))
                 ->select('subject_event.id')
         );
     }
