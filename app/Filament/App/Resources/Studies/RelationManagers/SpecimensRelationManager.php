@@ -19,6 +19,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Colors\Color;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
 
@@ -38,6 +39,14 @@ class SpecimensRelationManager extends RelationManager
     public function isReadOnly(): bool
     {
         return false;
+    }
+
+    /**
+     * Determine if the relation manager can be viewed for the given record.
+     */
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return $ownerRecord->projects()->exists();
     }
 
     // public function form(Schema $schema): Schema
@@ -102,7 +111,7 @@ class SpecimensRelationManager extends RelationManager
                     ->sortable(),
                 TextColumn::make('subjectEvent.event.name')
                     ->label(new HtmlString('Event : iteration'))
-                    ->formatStateUsing(fn($state, $record): HtmlString => new HtmlString("$state : {$record->subjectEvent->iteration}"))
+                    ->formatStateUsing(fn ($state, $record): HtmlString => new HtmlString("$state : {$record->subjectEvent->iteration}"))
                     ->searchable(),
                 TextColumn::make('specimenType.name')
                     ->searchable(),
@@ -116,7 +125,7 @@ class SpecimensRelationManager extends RelationManager
                     ->sortable(),
                 TextColumn::make('volume')
                     ->numeric()
-                    ->formatStateUsing(fn($state, $record): string => $state ? "$state{$record->volumeUnit}" : ''),
+                    ->formatStateUsing(fn ($state, $record): string => $state ? "$state{$record->volumeUnit}" : ''),
                 TextColumn::make('loggedBy.username')
                     ->searchable(),
                 TextColumn::make('loggedAt')
@@ -136,14 +145,14 @@ class SpecimensRelationManager extends RelationManager
                     ->schema([
                         Select::make('specimen_type_filter')
                             ->label('Filter by Specimen Type')
-                            ->options(fn() => Specimentype::whereIn('project_id', $this->linkedProjectIds())
+                            ->options(fn () => Specimentype::whereIn('project_id', $this->linkedProjectIds())
                                 ->pluck('name', 'id'))
                             ->searchable()
                             ->placeholder('All specimen types')
                             ->live(),
                         Select::make('site_filter')
                             ->label('Filter by Site')
-                            ->options(fn() => Site::whereIn('project_id', $this->linkedProjectIds())
+                            ->options(fn () => Site::whereIn('project_id', $this->linkedProjectIds())
                                 ->pluck('name', 'id'))
                             ->searchable()
                             ->placeholder('All sites')
@@ -171,15 +180,15 @@ class SpecimensRelationManager extends RelationManager
                             ->required(),
                     ])
                     ->multiple()
-                    ->hidden(fn(): bool => $this->ownerRecord->locked || Auth::user()->cannot('update', $this->ownerRecord))
+                    ->hidden(fn (): bool => $this->ownerRecord->locked || Auth::user()->cannot('update', $this->ownerRecord))
                     ->attachAnother(false),
                 ImportAction::make()
                     ->importer(StudySpecimenImporter::class)
-                    ->options(fn(): array => [
+                    ->options(fn (): array => [
                         'study' => $this->ownerRecord,
                         'projectIds' => $this->linkedProjectIds(),
                     ])
-                    ->hidden(fn(): bool => $this->ownerRecord->locked || Auth::user()->cannot('update', $this->ownerRecord))
+                    ->hidden(fn (): bool => $this->ownerRecord->locked || Auth::user()->cannot('update', $this->ownerRecord))
                     ->color(Color::Indigo),
                 ExportAction::make()
                     ->label('Export Specimens')
@@ -189,13 +198,13 @@ class SpecimensRelationManager extends RelationManager
             ->recordActions([
                 // EditAction::make(),
                 DetachAction::make()
-                    ->hidden(fn(): bool => $this->ownerRecord->locked || Auth::user()->cannot('update', $this->ownerRecord)),
+                    ->hidden(fn (): bool => $this->ownerRecord->locked || Auth::user()->cannot('update', $this->ownerRecord)),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DetachBulkAction::make()
-                        ->hidden(fn(): bool => $this->ownerRecord->locked || Auth::user()->cannot('update', $this->ownerRecord)),
-                ])
+                        ->hidden(fn (): bool => $this->ownerRecord->locked || Auth::user()->cannot('update', $this->ownerRecord)),
+                ]),
             ]);
     }
 }
