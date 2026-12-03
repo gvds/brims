@@ -2,6 +2,7 @@
 
 namespace App\Filament\Project\Widgets;
 
+use App\Enums\SubjectStatus;
 use App\Models\Project;
 use App\Models\Subject;
 use Carbon\CarbonImmutable;
@@ -35,10 +36,11 @@ class ProjectProgress extends ChartWidget
 
         /** @var array<int, array<string, int>> $dailyCounts site_id => [enrolDate => count] */
         $dailyCounts = Cache::remember(
-            'subject_counts',
+            'subject_counts_' . $project->id,
             120,
             fn() => Subject::withoutGlobalScopes()
                 ->where('project_id', $project->id)
+                ->where('status', SubjectStatus::Enrolled)
                 ->whereNotNull('enrolDate')
                 ->selectRaw('site_id, enrolDate, COUNT(*) as total')
                 ->groupBy('site_id', 'enrolDate')
@@ -83,6 +85,23 @@ class ProjectProgress extends ChartWidget
         return [
             'datasets' => $datasets,
             'labels' => array_map(fn(CarbonImmutable $monthEnd): string => $monthEnd->format('M Y'), $monthEnds),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getOptions(): array
+    {
+        return [
+            'scales' => [
+                'y' => [
+                    'beginAtZero' => true,
+                    'ticks' => [
+                        'precision' => 0,
+                    ],
+                ],
+            ],
         ];
     }
 
