@@ -2,7 +2,9 @@
 
 namespace App\Filament\App\Resources\Studies\Resources\Assays\Schemas;
 
+use App\Models\Assay;
 use App\Models\AssayDefinition;
+use App\Models\Study;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
@@ -11,6 +13,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
+use Livewire\Component;
 
 class AssayForm
 {
@@ -24,7 +28,14 @@ class AssayForm
                     ->live()
                     ->maxLength(100),
                 Select::make('assaydefinition_id')
-                    ->relationship('assaydefinition', 'name')
+                    ->relationship(
+                        'assaydefinition',
+                        'name',
+                        fn (Builder $query, Component $livewire, ?Assay $record) => $query->where(
+                            $query->qualifyColumn('team_id'),
+                            self::resolveStudyTeamId($livewire, $record),
+                        ),
+                    )
                     ->label('Assay Definition')
                     ->required()
                     ->live()
@@ -129,5 +140,20 @@ class AssayForm
             ])
             ->columns(1)
             ->extraAttributes(['class' => 'mb-5']);
+    }
+
+    /**
+     * The team that owns the study the assay belongs to.
+     */
+    private static function resolveStudyTeamId(Component $livewire, ?Assay $assay): ?int
+    {
+        $study = $assay?->study;
+
+        if (! $study && method_exists($livewire, 'getOwnerRecord')) {
+            $ownerRecord = $livewire->getOwnerRecord();
+            $study = $ownerRecord instanceof Study ? $ownerRecord : null;
+        }
+
+        return $study?->team_id;
     }
 }
