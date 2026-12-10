@@ -188,7 +188,7 @@ class LogDerivativeSpecimens extends Page implements HasForms
                 ->visible(fn(): bool => $this->parent_specimen?->status !== SpecimenStatus::Used)
                 ->extraAttributes(['class' => 'py-0']);
             $groupedTypes = $this->specimenTypes
-                ->where('parentSpecimenType_id', '=', $this->parent_specimen->id)
+                ->where('parentSpecimenType_id', '=', $this->parent_specimen->specimenType_id)
                 ->sortBy('specimenGroup')
                 ->groupBy('specimenGroup');
             foreach ($groupedTypes as $group => $types) {
