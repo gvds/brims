@@ -106,7 +106,6 @@ class LogDerivativeSpecimens extends Page implements HasForms
         $this->specimenTypes = Specimentype::query()
             ->where('project_id', session('currentProject')->id)
             ->where('primary', false)
-            ->where('parentSpecimenType_id', '=', $this->parent_specimen->id)
             ->get();
     }
 
@@ -188,7 +187,10 @@ class LogDerivativeSpecimens extends Page implements HasForms
                 ->columns(1)
                 ->visible(fn(): bool => $this->parent_specimen?->status !== SpecimenStatus::Used)
                 ->extraAttributes(['class' => 'py-0']);
-            $groupedTypes = $this->specimenTypes->sortBy('specimenGroup')->groupBy('specimenGroup');
+            $groupedTypes = $this->specimenTypes
+                ->where('parentSpecimenType_id', '=', $this->parent_specimen->id)
+                ->sortBy('specimenGroup')
+                ->groupBy('specimenGroup');
             foreach ($groupedTypes as $group => $types) {
                 $specimenTypes = [];
                 foreach ($types as $type) {
