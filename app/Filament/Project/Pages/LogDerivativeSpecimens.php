@@ -106,6 +106,7 @@ class LogDerivativeSpecimens extends Page implements HasForms
         $this->specimenTypes = Specimentype::query()
             ->where('project_id', session('currentProject')->id)
             ->where('primary', false)
+            ->where('parentSpecimenType_id', '=', $this->parent_specimen->id)
             ->get();
     }
 
