@@ -43,6 +43,12 @@ class Study extends Model
             ->withTimestamps();
     }
 
+    public function programmes(): BelongsToMany
+    {
+        return $this->belongsToMany(Programme::class)
+            ->withTimestamps();
+    }
+
     /**
      * Users who may be members of a study: admins of the owning team and members of the given projects.
      *
