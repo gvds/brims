@@ -45,6 +45,7 @@ class StudyResource extends Resource
             RelationManagers\MembersRelationManager::class,
             RelationManagers\SpecimensRelationManager::class,
             RelationManagers\AssaysRelationManager::class,
+            RelationManagers\ProgrammesRelationManager::class,
         ];
     }
 

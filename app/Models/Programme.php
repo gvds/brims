@@ -26,4 +26,10 @@ class Programme extends Model
         return $this->belongsToMany(Project::class)
             ->withTimestamps();
     }
+
+    public function studies()
+    {
+        return $this->belongsToMany(Study::class)
+            ->withTimestamps();
+    }
 }
