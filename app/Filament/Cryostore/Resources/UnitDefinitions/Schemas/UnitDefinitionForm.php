@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Admin\Resources\UnitDefinitions\Schemas;
+namespace App\Filament\Cryostore\Resources\UnitDefinitions\Schemas;
 
 use App\Enums\StorageType;
 use Filament\Forms\Components\Select;

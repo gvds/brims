@@ -1,20 +1,19 @@
 <?php
 
-namespace App\Filament\Admin\Resources\PhysicalUnits;
+namespace App\Filament\Cryostore\Resources\PhysicalUnits;
 
-use App\Filament\Admin\Resources\PhysicalUnits\Pages\ListPhysicalUnits;
-use App\Filament\Admin\Resources\PhysicalUnits\Pages\ViewPhysicalUnit;
-use App\Filament\Admin\Resources\PhysicalUnits\RelationManagers\VirtualUnitsRelationManager;
-use App\Filament\Admin\Resources\PhysicalUnits\Schemas\PhysicalUnitForm;
-use App\Filament\Admin\Resources\PhysicalUnits\Schemas\PhysicalUnitInfolist;
-use App\Filament\Admin\Resources\PhysicalUnits\Tables\PhysicalUnitsTable;
+use App\Filament\Cryostore\Resources\PhysicalUnits\Pages\ListPhysicalUnits;
+use App\Filament\Cryostore\Resources\PhysicalUnits\Pages\ViewPhysicalUnit;
+use App\Filament\Cryostore\Resources\PhysicalUnits\RelationManagers\VirtualUnitsRelationManager;
+use App\Filament\Cryostore\Resources\PhysicalUnits\Schemas\PhysicalUnitForm;
+use App\Filament\Cryostore\Resources\PhysicalUnits\Schemas\PhysicalUnitInfolist;
+use App\Filament\Cryostore\Resources\PhysicalUnits\Tables\PhysicalUnitsTable;
 use App\Models\PhysicalUnit;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class PhysicalUnitResource extends Resource
 {
@@ -24,7 +23,7 @@ class PhysicalUnitResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Storage';
+    // protected static string|UnitEnum|null $navigationGroup = 'Storage';
 
     protected static ?int $navigationSort = 2;
 

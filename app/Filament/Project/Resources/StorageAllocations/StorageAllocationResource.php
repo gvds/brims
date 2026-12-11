@@ -4,9 +4,11 @@ namespace App\Filament\Project\Resources\StorageAllocations;
 
 use App\Filament\Project\Resources\StorageAllocations\Pages\AllocateStorage;
 use App\Filament\Project\Resources\StorageAllocations\Pages\ManageStorageAllocations;
+use App\Filament\Project\Resources\StorageAllocations\Pages\StorageAvailability;
 use App\Models\StorageAllocation;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -71,24 +73,21 @@ class StorageAllocationResource extends Resource
                 //
             ])
             ->recordActions([
-                // EditAction::make(),
-                // DeleteAction::make(),
                 Action::make('Print')
-                    ->url(fn (StorageAllocation $record): string => route('storage-allocation-report', ['storageAllocation' => $record->id]))
+                    ->url(fn(StorageAllocation $record): string => route('storage-allocation-report', ['storageAllocation' => $record->id]))
                     ->icon(Heroicon::OutlinedPrinter)
                     ->openUrlInNewTab(),
+                DeleteAction::make()
+                    ->visible(fn(StorageAllocation $record): bool => $record->storage_logs_count === 0),
             ])
-            ->toolbarActions([
-                // BulkActionGroup::make([
-                //     DeleteBulkAction::make(),
-                // ]),
-            ]);
+            ->toolbarActions([]);
     }
 
     public static function getPages(): array
     {
         return [
             'index' => ManageStorageAllocations::route('/'),
+            'availability' => StorageAvailability::route('/availability'),
             'allocate' => AllocateStorage::route('/allocate'),
         ];
     }

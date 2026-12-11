@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Admin\Resources\UnitDefinitions\RelationManagers;
+namespace App\Filament\Cryostore\Resources\UnitDefinitions\RelationManagers;
 
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;

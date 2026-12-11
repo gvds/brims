@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Filament\Admin\Resources\UnitDefinitions\Pages;
+namespace App\Filament\Cryostore\Resources\UnitDefinitions\Pages;
 
-use App\Filament\Admin\Resources\UnitDefinitions\RelationManagers\PhysicalunitsRelationManager;
-use App\Filament\Admin\Resources\UnitDefinitions\UnitDefinitionResource;
+use App\Filament\Cryostore\Resources\UnitDefinitions\RelationManagers\PhysicalunitsRelationManager;
+use App\Filament\Cryostore\Resources\UnitDefinitions\UnitDefinitionResource;
 use App\Models\UnitDefinition;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;

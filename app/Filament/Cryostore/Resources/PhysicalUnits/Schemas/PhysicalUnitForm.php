@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Admin\Resources\PhysicalUnits\Schemas;
+namespace App\Filament\Cryostore\Resources\PhysicalUnits\Schemas;
 
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;

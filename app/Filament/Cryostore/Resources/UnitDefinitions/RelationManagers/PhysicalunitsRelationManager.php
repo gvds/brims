@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Admin\Resources\UnitDefinitions\RelationManagers;
+namespace App\Filament\Cryostore\Resources\UnitDefinitions\RelationManagers;
 
-use App\Filament\Admin\Resources\UnitDefinitions\UnitDefinitionResource;
+use App\Filament\Cryostore\Resources\UnitDefinitions\UnitDefinitionResource;
 use App\Models\User;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -71,16 +71,16 @@ class PhysicalunitsRelationManager extends RelationManager
                             }),
                         Select::make('user_id')
                             ->label('Administrator')
-                            ->options(fn (Get $get): array => $get('institution_id')
+                            ->options(fn(Get $get): array => $get('institution_id')
                                 ? User::query()
-                                    ->whereHas(
-                                        'team',
-                                        fn ($query) => $query
-                                            ->where('institution_id', $get('institution_id'))
-                                    )
-                                    ->get()
-                                    ->pluck('fullname', 'id')
-                                    ->toArray()
+                                ->whereHas(
+                                    'team',
+                                    fn($query) => $query
+                                        ->where('institution_id', $get('institution_id'))
+                                )
+                                ->get()
+                                ->pluck('fullname', 'id')
+                                ->toArray()
                                 : [])
                             ->searchable()
                             ->required(),
@@ -88,15 +88,15 @@ class PhysicalunitsRelationManager extends RelationManager
                             ->default(true),
                     ])
                     ->createAnother(false)
-                    ->visible(fn (): bool => $this->getOwnerRecord()->sections()->count() > 0)
+                    ->visible(fn(): bool => $this->getOwnerRecord()->sections()->count() > 0)
                     ->mutateDataUsing(function (array $data): array {
                         $data['unitDefinition_id'] = $this->getOwnerRecord()->getKey();
 
                         return $data;
                     })
-                    ->after(fn () => $this->redirect(UnitDefinitionResource::getUrl('view', ['record' => $this->getOwnerRecord()]))),
+                    ->after(fn() => $this->redirect(UnitDefinitionResource::getUrl('view', ['record' => $this->getOwnerRecord()]))),
             ])
-            ->recordUrl(fn ($record): string => route('filament.admin.resources.physical-units.view', ['record' => $record]))
+            ->recordUrl(fn($record): string => route('filament.cryostore.resources.physical-units.view', ['record' => $record]))
             ->recordActions([
                 EditAction::make()
                     ->schema([
@@ -109,23 +109,23 @@ class PhysicalunitsRelationManager extends RelationManager
                         Select::make('user_id')
                             ->relationship(
                                 name: 'administrator',
-                                modifyQueryUsing: fn ($query, Model $record) => $query
+                                modifyQueryUsing: fn($query, Model $record) => $query
                                     ->whereHas(
                                         'team',
-                                        fn ($query) => $query
+                                        fn($query) => $query
                                             ->where('institution_id', $record->institution_id)
                                     )
                                     ->orderBy('firstname')->orderBy('lastname'),
                             )
-                            ->getOptionLabelFromRecordUsing(fn (Model $record): string => $record->fullname)
+                            ->getOptionLabelFromRecordUsing(fn(Model $record): string => $record->fullname)
                             ->searchable(['firstname', 'lastname'])
                             ->preload()
                             ->required(),
                         Toggle::make('available'),
                     ]),
                 DeleteAction::make()
-                    ->visible(fn ($record): bool => $record->virtualUnits()->count() === 0)
-                    ->after(fn () => $this->redirect(UnitDefinitionResource::getUrl('view', ['record' => $this->getOwnerRecord()]))),
+                    ->visible(fn($record): bool => $record->virtualUnits()->count() === 0)
+                    ->after(fn() => $this->redirect(UnitDefinitionResource::getUrl('view', ['record' => $this->getOwnerRecord()]))),
             ]);
     }
 }

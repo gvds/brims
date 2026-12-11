@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Admin\Resources\UnitDefinitions\Schemas;
+namespace App\Filament\Cryostore\Resources\UnitDefinitions\Schemas;
 
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;

@@ -86,6 +86,11 @@ class AppPanelProvider extends PanelProvider
                     ->icon('heroicon-o-wrench')
                     ->sort(5)
                     ->visible(fn(): bool => Auth::user()->canAccessPanel(Filament::getPanel('admin'))),
+                NavigationItem::make('Cryostore')
+                    ->url('/cryostore')
+                    ->icon('heroicon-o-sparkles')
+                    ->sort(6)
+                    ->visible(fn(): bool => Auth::user()->canAccessPanel(Filament::getPanel('cryostore'))),
                 NavigationItem::make('Documentation')
                     ->url(fn(): string => route('documentation'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-book-open')
@@ -119,6 +124,7 @@ class AppPanelProvider extends PanelProvider
             ->spa()
             ->spaUrlExceptions([
                 '*/admin*',
+                '*/cryostore*',
                 '*/project*',
             ])
             ->unsavedChangesAlerts()

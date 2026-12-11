@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Admin\Resources\UnitDefinitions\Tables;
+namespace App\Filament\Cryostore\Resources\UnitDefinitions\Tables;
 
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;

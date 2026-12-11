@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Admin\Resources\UnitDefinitions\Pages;
+namespace App\Filament\Cryostore\Resources\UnitDefinitions\Pages;
 
-use App\Filament\Admin\Resources\UnitDefinitions\UnitDefinitionResource;
+use App\Filament\Cryostore\Resources\UnitDefinitions\UnitDefinitionResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 

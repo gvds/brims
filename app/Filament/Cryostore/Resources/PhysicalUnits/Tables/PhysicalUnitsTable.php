@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Admin\Resources\PhysicalUnits\Tables;
+namespace App\Filament\Cryostore\Resources\PhysicalUnits\Tables;
 
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;

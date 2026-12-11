@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Admin\Resources\PhysicalUnits\Pages;
+namespace App\Filament\Cryostore\Resources\PhysicalUnits\Pages;
 
-use App\Filament\Admin\Resources\PhysicalUnits\PhysicalUnitResource;
+use App\Filament\Cryostore\Resources\PhysicalUnits\PhysicalUnitResource;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
