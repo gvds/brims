@@ -25,7 +25,8 @@ class ProgrammesRelationManager extends RelationManager
     {
         return $table
             ->headerActions([
-                AttachAction::make(),
+                AttachAction::make()
+                    ->preloadRecordSelect(),
             ])
             ->recordActions([
                 DetachAction::make(),
