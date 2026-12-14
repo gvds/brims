@@ -3,7 +3,10 @@
 namespace App\Filament\Cryostore\Resources\PhysicalUnits\RelationManagers;
 
 use App\Models\Location;
+use App\Models\PhysicalUnit;
+use App\Models\Scopes\ProjectScope;
 use App\Models\Specimentype;
+use App\Models\UnitDefinition;
 use App\Models\VirtualUnit;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
@@ -23,33 +26,37 @@ use Filament\Support\Colors\Color;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Unique;
 
 class VirtualUnitsRelationManager extends RelationManager
 {
     protected static string $relationship = 'virtualUnits';
 
-    public $physicalUnit;
+    protected function canCreate(): bool
+    {
+        return Gate::allows('create', [VirtualUnit::class, $this->getOwnerRecord()]);
+    }
 
-    public $unitDefinition;
+    public PhysicalUnit $physicalUnit;
 
-    public $data;
+    public UnitDefinition $unitDefinition;
 
-    public $racks = [];
+    public array $data = [];
 
-    public $selectedRacks = [];
+    public array $racks = [];
 
-    public $selectedSection = null;
+    public array $selectedRacks = [];
 
-    public $selectionIsPartial = false;
+    public ?int $selectedSection = null;
+
+    public bool $selectionIsPartial = false;
 
     public Collection $virtualUnitsInPartialRack;
-
-    public $startRack = null;
-
-    public $endRack = null;
 
     #[\Override]
     public function isReadOnly(): bool
@@ -332,6 +339,9 @@ class VirtualUnitsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn(Builder $query) => $query->with([
+                'project' => fn($query) => $query->withoutGlobalScope(ProjectScope::class),
+            ]))
             ->recordTitleAttribute('name')
             ->columns([
                 TextColumn::make('name')
@@ -344,31 +354,37 @@ class VirtualUnitsRelationManager extends RelationManager
                     ->label('Storage Specimen Type')
                     ->sortable()
                     ->searchable(),
-                // TextColumn::make('specimentype.name')
-                //     ->sortable()
-                //     ->searchable(),
                 TextColumn::make('rack_extent')
                     ->sortable()
-                    ->searchable(),
+                    ->searchable()
+                    ->alignCenter(),
                 // TextColumn::make('startRack')
                 //     ->sortable(),
                 // TextColumn::make('endRack'),
                 // TextColumn::make('startBox'),
                 // TextColumn::make('endBox'),
                 TextColumn::make('Racks')
-                    ->getStateUsing(fn(VirtualUnit $record): string => "$record->startRack - $record->endRack")
-                    ->sortable(['startRack']),
+                    ->getStateUsing(fn(VirtualUnit $record): string => $record->startRack === $record->endRack ? $record->startRack : "$record->startRack - $record->endRack")
+                    ->sortable(['startRack'])
+                    ->alignCenter(),
                 TextColumn::make('Boxes')
-                    ->getStateUsing(fn(VirtualUnit $record): string => "$record->startBox - $record->endBox"),
-                TextColumn::make('rackCapacity'),
-                TextColumn::make('boxCapacity'),
+                    ->getStateUsing(fn(VirtualUnit $record): string => $record->startBox === $record->endBox ? $record->startBox : "$record->startBox - $record->endBox")
+                    ->alignCenter(),
+                TextColumn::make('rackCapacity')
+                    ->alignEnd(),
+                TextColumn::make('boxCapacity')
+                    ->alignEnd(),
                 TextColumn::make('locations_count')
                     ->label('Locations')
-                    ->counts('locations'),
+                    ->counts('locations')
+                    ->alignEnd(),
                 TextColumn::make('free_locations_count')
                     ->label('Free Locations')
-                    ->counts('freeLocations'),
-                ToggleColumn::make('active'),
+                    ->counts('freeLocations')
+                    ->alignEnd(),
+                ToggleColumn::make('active')
+                    ->disabled(fn(): bool => Auth::user()->cannot('update', $this->getOwnerRecord()))
+                    ->extraCellAttributes(['class' => 'pl-3']),
             ])
             ->filters([
                 //
@@ -389,6 +405,9 @@ class VirtualUnitsRelationManager extends RelationManager
                             $action->halt();
                         }
                     })
+                    ->authorize(
+                        fn() => Gate::allows('create', [VirtualUnit::class, $this->getOwnerRecord()])
+                    )
                     ->mutateDataUsing(function (array $data): array {
                         if ($data['rack_extent'] === 'Full') {
                             $unitDefinition = $this->unitDefinition->load('sections');
@@ -475,7 +494,10 @@ class VirtualUnitsRelationManager extends RelationManager
                                 ->duration(0)
                                 ->send();
                         }
-                    }),
+                    })
+                    ->authorize(
+                        fn() => Auth::user()->can('update', $this->getOwnerRecord())
+                    ),
                 Action::make('shrink')
                     ->color(Color::Yellow)
                     ->button()
@@ -513,7 +535,10 @@ class VirtualUnitsRelationManager extends RelationManager
                                 ->duration(0)
                                 ->send();
                         }
-                    }),
+                    })
+                    ->authorize(
+                        fn() => Auth::user()->can('update', $this->getOwnerRecord())
+                    ),
                 DeleteAction::make()
                     ->button()
                     ->outlined()
