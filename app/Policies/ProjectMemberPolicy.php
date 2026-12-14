@@ -24,21 +24,6 @@ class ProjectMemberPolicy
         return $authUser->can('View:Project');
     }
 
-    // public function create(AuthUser $authUser): bool
-    // {
-    //     return $authUser->can('Create:Project');
-    // }
-
-    // public function update(AuthUser $authUser): bool
-    // {
-    //     return $authUser->can('Update:Project');
-    // }
-
-    // public function delete(AuthUser $authUser): bool
-    // {
-    //     return $authUser->can('Delete:Project');
-    // }
-
     public function attach(AuthUser $authUser): bool
     {
         return $authUser->can('Attach:ProjectMember');
@@ -78,9 +63,9 @@ class ProjectMemberPolicy
         $adminRoleId = $project->roles()->where('name', 'Admin')->value('id');
         $isProjectAdmin = $adminRoleId !== null
             && $project->members()
-                ->whereKey($authUser->getAuthIdentifier())
-                ->wherePivot('role_id', $adminRoleId)
-                ->exists();
+            ->whereKey($authUser->getAuthIdentifier())
+            ->wherePivot('role_id', $adminRoleId)
+            ->exists();
 
         if (! $isMemberManagingTheirOwnSubstitute && ! $isProjectLeader && ! $isProjectAdmin) {
             return false;
@@ -94,8 +79,8 @@ class ProjectMemberPolicy
             && (string) $substitute->getKey() !== (string) $projectMember->user_id
             && $substitute->can('Manage:Subject')
             && $project->members()
-                ->whereKey($substitute->getKey())
-                ->wherePivot('site_id', $projectMember->site_id)
-                ->exists();
+            ->whereKey($substitute->getKey())
+            ->wherePivot('site_id', $projectMember->site_id)
+            ->exists();
     }
 }

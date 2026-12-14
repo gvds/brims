@@ -85,6 +85,10 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             return in_array($this->system_role, [SystemRoles::SysAdmin, SystemRoles::SuperAdmin]);
         }
 
+        if ($panel->getId() === 'cryostore') {
+            return in_array($this->system_role, [SystemRoles::CryoAdmin, SystemRoles::SysAdmin, SystemRoles::SuperAdmin]);
+        }
+
         return true;
     }
 
@@ -185,14 +189,14 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public function projects(): BelongsToMany
     {
-        return $this->belongsToMany(Project::class, \App\Models\ProjectMember::class)
+        return $this->belongsToMany(Project::class, ProjectMember::class)
             ->withPivot(['id', 'role_id', 'site_id', 'substitute_id', 'redcap_token'])
             ->withTimestamps();
     }
 
     public function studies(): BelongsToMany
     {
-        return $this->belongsToMany(Study::class, \App\Models\StudyMember::class)
+        return $this->belongsToMany(Study::class, StudyMember::class)
             ->using(StudyMember::class)
             ->withPivot(['role'])
             ->withTimestamps();

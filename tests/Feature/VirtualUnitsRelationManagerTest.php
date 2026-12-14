@@ -1,7 +1,7 @@
 <?php
 
-use App\Filament\Admin\Resources\PhysicalUnits\Pages\ViewPhysicalUnit;
-use App\Filament\Admin\Resources\PhysicalUnits\RelationManagers\VirtualUnitsRelationManager;
+use App\Filament\Cryostore\Resources\PhysicalUnits\Pages\ViewPhysicalUnit;
+use App\Filament\Cryostore\Resources\PhysicalUnits\RelationManagers\VirtualUnitsRelationManager;
 use App\Models\PhysicalUnit;
 use App\Models\Project;
 use App\Models\Section;

@@ -123,6 +123,7 @@ class ProjectPanelProvider extends PanelProvider
             ->spaUrlExceptions([
                 '*/',
                 '*/admin*',
+                '*/cryostore*',
             ])
             ->sidebarWidth('15rem');
     }
